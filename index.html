@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vertistack Flow 1.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: plain field tool, read at arm's length beside wet incubator stacks
+   IDEA: the Vertical Stack Running Flow Sheet on its clipboard
+   PICTURE: the stack rows themselves, each with a gauge showing the 4–5 gpm target band
+   COLOUR and TYPE: deep river teal header, white sheet, amber = low, red = high; Barlow Condensed numerals
+   LAYOUT: one column, big inputs, sticky save bar; week grid mirrors the paper and scrolls sideways */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1a1c);--ink:light-dark(#10211f,#e5f0ee);--mut:light-dark(#566866,#93a7a4);--line:light-dark(#dbe4e2,#22383b);--deep:#0a4853;--deep2:#0e5d69;--band:light-dark(#cfeee6,#174a44);--ok:light-dark(#0b7a61,#52d3ae);--low:light-dark(#a86900,#f3b33d);--high:light-dark(#c4321d,#ff7d66);--card:light-dark(#f5f9f8,#10262a);--lowbg:light-dark(#fff4dc,#3a2c0c);--highbg:light-dark(#ffe6e1,#3d1812)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #ffb547;outline-offset:2px}
+.num{font-family:"Barlow Condensed",Barlow,sans-serif;font-variant-numeric:tabular-nums}
+header{background:var(--deep);color:#fff;padding:14px max(4vw,14px) 12px}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:880px;margin:0 auto}
+h1{font:600 26px/1.05 "Barlow Condensed",sans-serif;margin:0;flex:1}
+.tabs{display:flex;background:rgba(255,255,255,.12);border-radius:10px;padding:3px}
+.tabs a{color:#fff;text-decoration:none;padding:8px 14px;border-radius:8px;font-weight:600;min-height:40px;display:flex;align-items:center}
+.tabs a[aria-current=page]{background:#fff;color:var(--deep)}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;max-width:880px;margin:12px auto 0;align-items:center}
+.chips,.seg{display:flex;gap:4px;background:rgba(255,255,255,.12);border-radius:10px;padding:3px}
+.chips button,.seg button{border:0;background:none;color:#fff;min-width:44px;min-height:40px;border-radius:8px;font-weight:600;padding:0 12px}
+.chips button.on,.seg button.on{background:#fff;color:var(--deep)}
+.chips button.add{border:2px dashed rgba(255,255,255,.55)}
+.addp{max-width:880px;margin:12px auto 0;background:var(--bg);color:var(--ink);border-radius:12px;padding:14px}
+.addp h2{font:600 22px/1.1 "Barlow Condensed",sans-serif;margin:0}
+.addp .set{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:600px){.addp .set{grid-template-columns:1fr 1fr}}
+.date{display:flex;align-items:center;gap:2px;background:rgba(255,255,255,.12);border-radius:10px;padding:3px}
+.date button{border:0;background:none;color:#fff;width:40px;height:40px;border-radius:8px;font-size:20px}
+.date input{border:0;background:none;color:#fff;font-size:16px;font-weight:600;padding:6px;color-scheme:dark;width:150px}
+main{max-width:880px;margin:0 auto;padding:12px max(4vw,14px) 140px}
+.sum{display:flex;gap:6px 16px;flex-wrap:wrap;align-items:baseline;padding:10px 2px 12px;border-bottom:1px solid var(--line)}
+.sum b{font:600 28px/1 "Barlow Condensed",sans-serif}
+.sum .k{color:var(--mut);font-size:14px}
+.pill{font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--card);color:var(--mut)}
+.pill.warn{background:var(--lowbg);color:var(--low)}
+.rows{list-style:none;margin:0;padding:0}
+.row{display:grid;grid-template-columns:64px 100px 52px minmax(0,1fr);gap:4px 10px;align-items:center;padding:9px 2px;border-bottom:1px solid var(--line)}
+.row label{font:600 22px/1 "Barlow Condensed",sans-serif}
+.row input{width:100%;height:52px;border:2px solid var(--line);border-radius:10px;background:var(--card);font:600 26px/1 "Barlow Condensed",sans-serif;text-align:right;padding:0 12px}
+.row.lo input{border-color:var(--low);background:var(--lowbg)}
+.row.hi input{border-color:var(--high);background:var(--highbg)}
+.row.ok input{border-color:var(--ok)}
+.sec{position:relative}.sec small{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--mut);pointer-events:none}
+.res{display:flex;align-items:baseline;gap:6px;margin-bottom:6px;white-space:nowrap}
+.res b{font:700 30px/1 "Barlow Condensed",sans-serif}.res span{font-size:13px;color:var(--mut)}
+.res em{font-style:normal;font-weight:600;font-size:14px;margin-left:auto}
+.row.lo .res b,.row.lo .res em{color:var(--low)}.row.hi .res b,.row.hi .res em{color:var(--high)}.row.ok .res b,.row.ok .res em{color:var(--ok)}
+.res i{font-style:normal;font-size:12px;color:var(--mut)}
+.start{display:flex;align-items:center;gap:10px;margin:12px 0 4px;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);flex-wrap:wrap}
+.start label{font:600 20px/1.1 "Barlow Condensed",sans-serif;flex:1;white-space:nowrap}
+.start .in{width:156px;height:48px;font-size:18px;font-weight:600}
+.formula{font-size:13px;color:var(--mut);margin:6px 2px 0}
+.g{position:relative;height:12px;border-radius:6px;background:var(--line)}
+.g i{position:absolute;top:0;bottom:0;background:var(--band);border-left:2px solid var(--ok);border-right:2px solid var(--ok)}
+.g s{position:absolute;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:var(--ok);border:3px solid var(--bg);display:none;transition:left .25s}
+.row.lo .g s{background:var(--low);display:block}.row.hi .g s{background:var(--high);display:block}.row.ok .g s{display:block}
+.meta{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mut);margin-top:5px;white-space:nowrap}
+.meta em{font-style:normal;font-weight:600}
+.field{display:block;margin-top:16px}
+.field span{display:block;font-size:14px;color:var(--mut);margin-bottom:4px}
+textarea,.in{width:100%;border:2px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;font-size:16px}
+textarea{min-height:84px;resize:vertical}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px max(4vw,14px) calc(10px + env(safe-area-inset-bottom))}
+.bar>div{max-width:880px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.bar label{width:96px;flex:none}.bar .save{flex:1}.bar .mic{flex:none}
+.bar label span{display:block;font-size:12px;color:var(--mut)}
+.bar .in{height:48px;padding:6px 8px}
+.mic{width:52px;height:48px;border:0;border-radius:10px;background:var(--deep2);color:#fff;display:flex;align-items:center;justify-content:center}
+.mic svg{width:24px;height:24px}
+.mic.on{background:var(--high);animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.7}}
+.heard{flex-basis:100%;margin:0;font-size:14px;color:var(--mut);min-height:0}
+.heard:empty{display:none}
+.row.tgt{background:light-dark(#e6f4f6,#14363c);box-shadow:inset 4px 0 var(--deep2)}
+.pmode{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mut);margin:8px 2px 0;min-height:44px}
+.pmode input{width:22px;height:22px;accent-color:var(--deep2)}
+.save{height:48px;border:0;border-radius:10px;background:var(--deep2);color:#fff;font-weight:600;font-size:17px}
+.save:disabled{opacity:.6}
+.save.done{background:var(--ok)}
+.note{font-size:13px;color:var(--mut);margin:10px 2px 0}
+.note.err{color:var(--high)}
+details{margin-top:28px;border-top:1px solid var(--line);padding-top:12px}
+summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:pointer}
+.set{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.btn{min-height:44px;border:2px solid var(--deep2);background:none;border-radius:10px;padding:0 14px;font-weight:600;color:var(--ink)}
+.btn.solid{background:var(--deep2);color:#fff}
+.hstack{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.scroll{overflow-x:auto;margin:0 -2px}
+table{border-collapse:collapse;font-size:15px;min-width:760px;width:100%}
+th,td{border:1px solid var(--line);padding:0;text-align:center}
+thead th{background:var(--deep);color:#fff;font-weight:600;padding:6px 4px;font-size:14px}
+thead tr:nth-child(2) th{background:var(--deep2);font-size:12px}
+tbody th{text-align:left;padding:6px 8px;font:600 17px "Barlow Condensed",sans-serif;background:var(--card);position:sticky;left:0;z-index:1}
+td button{width:100%;min-height:36px;border:0;background:none;font:600 17px "Barlow Condensed",sans-serif}
+td.lo{background:var(--lowbg)}td.lo button{color:var(--low)}
+td.hi{background:var(--highbg)}td.hi button{color:var(--high)}
+td.cur{outline:2px solid var(--deep2);outline-offset:-2px}
+tr.sub th,tr.sub td button{font-size:14px;color:var(--mut);font-weight:500}
+.wk{display:flex;align-items:center;gap:8px;margin:14px 0 10px;flex-wrap:wrap}
+.wk h2{font:600 24px/1.1 "Barlow Condensed",sans-serif;margin:0;flex:1}
+.notes{list-style:none;padding:0;margin:14px 0 0}
+.notes li{padding:8px 0;border-bottom:1px solid var(--line)}
+.notes b{font-weight:600;margin-right:6px}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--mut);margin-top:8px;flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.credit{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);text-align:center;font-size:13px;color:var(--mut)}
+.tbtn{width:100%;height:52px;border:2px solid var(--deep2);border-radius:10px;background:none;color:var(--deep2);display:flex;align-items:center;justify-content:center}
+.tbtn svg{width:26px;height:26px}
+.row.timing .tbtn{background:var(--high);border-color:var(--high);color:#fff}
+.row.timing{background:light-dark(#fff0ed,#3a1a14)}
+.tp{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--deep);color:#fff;padding:14px max(4vw,14px) calc(14px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px rgba(0,0,0,.25)}
+.tp>div{max-width:880px;margin:0 auto}
+.tp .who{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font:600 22px/1.1 "Barlow Condensed",sans-serif}
+.tp .who span{font:500 15px Barlow,sans-serif;opacity:.8}
+.tp .clock{font:700 clamp(56px,16vw,84px)/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;margin:6px 0 10px}
+.tp .clock small{font-size:.35em;font-weight:600;margin-left:6px;opacity:.8}
+.tp .acts{display:flex;gap:10px}
+.tp .big{flex:1;min-height:72px;border:0;border-radius:14px;font:700 26px "Barlow Condensed",sans-serif;background:#fff;color:var(--deep)}
+.tp .big.stop{background:#e8452e;color:#fff}
+.tp .sm{min-height:72px;padding:0 18px;border:2px solid rgba(255,255,255,.6);border-radius:14px;background:none;color:#fff;font-weight:600}
+.tp .res{font:600 22px/1.2 "Barlow Condensed",sans-serif;margin:6px 0 10px}
+.tp .res.lo{color:#ffd27a}.tp .res.hi{color:#ffb3a6}
+.xbtn{flex:none;width:40px;height:40px;margin:-10px -6px -10px 2px;border:0;border-radius:50%;background:none;color:var(--mut);font-size:18px}
+.xbtn:hover{background:var(--line)}
+.res em{margin-left:auto}
+[hidden]{display:none!important}
+@media(max-width:600px){h1{font-size:22px}.row{grid-template-columns:44px 82px 48px minmax(0,1fr);gap:4px 8px}.res{gap:4px}.res b{font-size:26px}.res>span{display:none}.res em{font-size:13px}.row label{font-size:20px}.date input{width:132px}.set{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){.g s{transition:none}.mic.on{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1>Vertistack Flow 1.0</h1>
+    <nav class="tabs"><a href="#" id="tEntry">Entry</a><a href="#week" id="tWeek">Week</a></nav>
+  </div>
+  <div class="ctl">
+    <div class="chips" id="chips" aria-label="Bank"></div>
+    <div class="date"><button id="dPrev" aria-label="Previous day">‹</button><input type="date" id="date" aria-label="Date"><button id="dNext" aria-label="Next day">›</button></div>
+    <div class="seg" id="shift"><button data-s="AM">AM</button><button data-s="PM">PM</button></div>
+  </div>
+  <form class="addp" id="addp" hidden>
+    <h2>Add a bank</h2>
+    <div class="set">
+      <label class="field"><span>Bank name</span><input class="in" id="aId" maxlength="6" autocapitalize="characters" placeholder="e.g. D" required></label>
+      <label class="field"><span>Stacks</span><input class="in num" id="aN" inputmode="numeric" value="12"></label>
+      <label class="field"><span>Target min (gpm)</span><input class="in num" id="aMin" inputmode="decimal" value="4"></label>
+      <label class="field"><span>Target max (gpm)</span><input class="in num" id="aMax" inputmode="decimal" value="5"></label>
+      <label class="field"><span>Bucket (gal)</span><input class="in num" id="aBk" inputmode="decimal" value="1"></label>
+    </div>
+    <p class="note err" id="aErr"></p>
+    <div class="hstack"><button class="btn solid" type="submit">Add bank</button><button class="btn" type="button" id="aCancel">Cancel</button></div>
+  </form>
+</header>
+
+<main>
+  <section id="vEntry">
+    <div class="sum" id="sum"></div>
+    <div class="start"><label for="time" id="tLabel">AM start</label><input class="in num" type="time" id="time"><button class="btn" id="tNow">Now</button></div>
+    <p class="formula" id="formula"></p>
+    <label class="pmode"><input type="checkbox" id="pm"><span>Phone keyboard mic: use the full keyboard so its mic key shows (the number pad has none)</span></label>
+    <ol class="rows" id="rows"></ol>
+    <label class="field"><span>Notes (low/high flow, leaks, blocked trays, adjustments)</span><textarea id="notes"></textarea></label>
+    <div class="hstack"><button class="btn" id="clr">Clear all entries</button><span class="note" id="clrMsg" style="margin:0"></span><button class="btn" id="undo" hidden>Undo</button></div>
+    <p class="note" id="status">Connecting to saved readings…</p>
+    <details>
+      <summary>Bank settings</summary>
+      <div class="set">
+        <label class="field"><span>Target min (gpm)</span><input class="in num" id="cMin" inputmode="decimal"></label>
+        <label class="field"><span>Target max (gpm)</span><input class="in num" id="cMax" inputmode="decimal"></label>
+        <label class="field"><span>Stacks in bank</span><input class="in num" id="cN" inputmode="numeric"></label>
+        <label class="field"><span>Bucket size (gal)</span><input class="in num" id="cBk" inputmode="decimal"></label>
+      </div>
+      <div class="hstack"><button class="btn solid" id="cSave">Save settings</button></div>
+    </details>
+  </section>
+
+  <section id="vWeek" hidden>
+    <div class="wk">
+      <button class="btn" id="wPrev" aria-label="Previous week">‹</button>
+      <h2 id="wTitle"></h2>
+      <button class="btn" id="wNext" aria-label="Next week">›</button>
+    </div>
+    <div class="scroll"><table id="grid"></table></div>
+    <div class="legend"><span><i style="background:var(--lowbg);border:1px solid var(--low)"></i>Below target</span><span><i style="background:var(--highbg);border:1px solid var(--high)"></i>Above target</span><span>Tap a cell to open that reading</span></div>
+    <div class="hstack"><button class="btn solid" id="csv">Download Excel</button><button class="btn" id="copy">Copy table</button><span class="note" id="wMsg"></span></div>
+    <ul class="notes" id="wNotes"></ul>
+  </section>
+  <footer class="credit">Created by Michael Stocklin 2026</footer>
+</main>
+
+<div class="tp" id="tp" hidden><div>
+  <div class="who"><b id="tpWho"></b><span id="tpHint"></span></div>
+  <div class="clock" id="tpClock">0.0<small>sec</small></div>
+  <div class="res" id="tpRes" hidden></div>
+  <div class="acts" id="tpRun"><button class="big stop" id="tpStop">Stop — bucket full</button><button class="sm" id="tpCancel">Cancel</button></div>
+  <div class="acts" id="tpNext" hidden><button class="big" id="tpGo"></button><button class="sm" id="tpDone">Done</button></div>
+</div></div>
+<div class="bar" id="bar"><div>
+  <label><span>Initials</span><input class="in" id="ini" maxlength="4" autocapitalize="characters"></label>
+  <button class="mic" id="mic" hidden aria-label="Speak flows"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+  <button class="save" id="save">Save reading</button>
+  <p class="heard" id="heard"></p>
+</div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const pdate=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(s,n)=>{const d=pdate(s);d.setDate(d.getDate()+n);return ymd(d)};
+const monday=s=>{const d=pdate(s);return addDays(s,-((d.getDay()+6)%7))};
+const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const md=s=>{const d=pdate(s);return `${d.getMonth()+1}/${d.getDate()}`};
+const dayName=s=>DAYS[(pdate(s).getDay()+6)%7];
+const nowTime=()=>{const d=new Date();return `${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const ls={get(k,f){try{const v=localStorage.getItem(k);return v==null?f:JSON.parse(v)}catch(e){return f}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+let db=null,live=false,banks=[{id:'B',stacks:12,min:4,max:5,bucket:1}],readings={},drafts={},dirty=false,saving=false;
+const today=new Date();
+const st={bank:ls.get('fl.bank','B'),date:ymd(today),shift:today.getHours()<12?'AM':'PM',week:null};
+const cfg=()=>banks.find(b=>b.id===st.bank)||banks[0];
+const key=(b=st.bank,d=st.date,s=st.shift)=>`${b}_${d}_${s}`;
+const ONES={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19};
+const TENS={twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
+function spoken(text){
+  let t=' '+String(text).toLowerCase().replace(/[-–—]/g,' ')+' ';
+  t=t.replace(/\b(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)\s+(one|two|three|four|five|six|seven|eight|nine)\b/g,(m,a,b)=>String(TENS[a]+ONES[b]));
+  t=t.replace(/\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)\b/g,w=>String(ONES[w]??TENS[w]));
+  return t.replace(/(\d)\s*\b(?:point|dot)\b\s*(\d)/g,'$1.$2').replace(/(\d),(\d)/g,'$1.$2');
+}
+const num=v=>{if(v===''||v==null)return NaN;let s=String(v).trim();if(/[a-z]/i.test(s)){const m=spoken(s).match(/\d+(?:\.\d+)?/);if(!m)return NaN;s=m[0]}const n=parseFloat(s.replace(',','.'));return isFinite(n)?n:NaN};
+const cls=(v,c)=>isNaN(v)?'':v<c.min?'lo':v>c.max?'hi':'ok';
+
+function cleanBanks(a){
+  if(!Array.isArray(a))return null;
+  const out=a.filter(b=>b&&typeof b.id==='string'&&/^[A-Za-z0-9]{1,6}$/.test(b.id)).map(b=>({id:b.id,stacks:Math.min(40,Math.max(1,parseInt(b.stacks)||12)),min:isFinite(+b.min)?+b.min:4,max:isFinite(+b.max)?+b.max:5,bucket:+b.bucket>0?+b.bucket:1}));
+  return out.length?out:null;
+}
+
+/* ---------- entry view ---------- */
+function renderChips(){
+  if(!banks.some(b=>b.id===st.bank))st.bank=banks[0].id;
+  $('#chips').innerHTML=banks.map(b=>`<button data-b="${esc(b.id)}" class="${b.id===st.bank?'on':''}">Bank ${esc(b.id)}</button>`).join('')+'<button class="add" id="addBtn" aria-label="Add a bank">+ Add bank</button>';
+  for(const b of document.querySelectorAll('#shift button'))b.classList.toggle('on',b.dataset.s===st.shift);
+  $('#date').value=st.date;
+  $('#tLabel').textContent=st.shift+' start';
+}
+function buildRows(){
+  const c=cfg(),lo=c.min-1.5,hi=c.max+1.5,p=v=>(v-lo)/(hi-lo)*100;
+  $('#rows').innerHTML=Array.from({length:c.stacks},(_,i)=>{const n=i+1,id=`${esc(c.id)}-${n}`;return `<li class="row" id="r${n}">
+    <label for="f${n}">${id}</label>
+    <div class="sec"><input id="f${n}" data-n="${n}" inputmode="${ls.get('fl.pm',false)?'text':'decimal'}" autocomplete="off" placeholder="sec" aria-label="${id} seconds to fill bucket"></div>
+    <button class="tbtn" type="button" data-t="${n}" aria-label="Start timer for ${id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="14" r="7"/><path d="M12 14V10M10 3h4M18.5 6.5l1.5-1.5"/></svg></button>
+    <div><div class="res"><b class="gpm">–</b><span>gpm</span><i class="src"></i><em></em><button class="xbtn" type="button" data-x="${n}" aria-label="Clear ${id}" hidden>✕</button></div><div class="g"><i style="left:${p(c.min)}%;right:${100-p(c.max)}%"></i><s></s></div><div class="meta"><span class="prev"></span></div></div></li>`}).join('');
+  $('#cMin').value=c.min;$('#cMax').value=c.max;$('#cN').value=c.stacks;$('#cBk').value=c.bucket;
+  $('#formula').textContent=`Tap a stack’s stopwatch to time the ${c.bucket} gal bucket, or type the seconds. gpm = 60 × ${c.bucket} ÷ seconds.`;
+}
+function prevFor(n){
+  const me=`${st.date}_${st.shift}`;let best=null;
+  for(const r of Object.values(readings)){
+    if(r.bank!==st.bank)continue;const k=`${r.date}_${r.shift}`;
+    if(k<me&&r.flows&&isFinite(+r.flows[n])&&(!best||k>best.k))best={k,v:+r.flows[n],r};
+  }
+  return best;
+}
+const r2=v=>Math.round(v*100)/100;
+function gpmOf(n){
+  const f=$('#f'+n);if(!f)return NaN;const s=num(f.value);
+  if(s>0)return r2(60*cfg().bucket/s);
+  if(f.value.trim()==='')return num(f.dataset.legacy);
+  return NaN;
+}
+function paintRow(n){
+  const c=cfg(),row=$('#r'+n);if(!row)return;
+  const f=$('#f'+n),v=gpmOf(n),k=cls(v,c),lo=c.min-1.5,hi=c.max+1.5;
+  row.className='row '+k;
+  row.querySelector('.gpm').textContent=isNaN(v)?'–':v.toFixed(2);
+  row.querySelector('.src').textContent=!isNaN(v)&&f.value.trim()===''?'(entered as gpm)':'';
+  row.querySelector('s').style.left=Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100))+'%';
+  row.querySelector('em').textContent=k==='lo'?'Low':k==='hi'?'High':k==='ok'?'In range':'';
+  row.querySelector('.xbtn').hidden=f.value.trim()===''&&!f.dataset.legacy;
+  const p=prevFor(n);
+  row.querySelector('.prev').textContent=p?`last ${p.v} · ${dayName(p.r.date)} ${p.r.shift}`:'';
+}
+function paintSum(){
+  const c=cfg();let ok=0,lo=0,hi=0,blank=0,tot=0,cnt=0;
+  for(let n=1;n<=c.stacks;n++){const v=gpmOf(n),k=cls(v,c);if(k==='ok')ok++;else if(k==='lo')lo++;else if(k==='hi')hi++;else blank++;if(!isNaN(v)){tot+=v;cnt++}}
+  const saved=!!readings[key()];
+  $('#sum').innerHTML=`<span><b style="color:var(--ok)">${ok}</b> <span class="k">in range</span></span>
+   <span><b style="color:var(--low)">${lo}</b> <span class="k">low</span></span>
+   <span><b style="color:var(--high)">${hi}</b> <span class="k">high</span></span>
+   <span><b>${cnt?(tot/cnt).toFixed(2):'–'}</b> <span class="k">avg gpm · target ${c.min}–${c.max}</span></span>
+   <span class="pill ${dirty?'warn':''}">${dirty?'Unsaved changes':saved?'Saved':blank===c.stacks?'Not recorded':''}</span>`;
+}
+function fillForm(){
+  const c=cfg(),k=key(),r=drafts[k]||readings[k]||{};
+  for(let n=1;n<=c.stacks;n++){
+    const s=r.secs?r.secs[n]:undefined,v=r.flows?r.flows[n]:undefined,f=$('#f'+n);
+    f.value=s==null||s===''?'':String(s);
+    f.dataset.legacy=(s==null||s==='')&&v!=null?String(v):'';
+    paintRow(n);
+  }
+  $('#notes').value=r.notes||'';
+  $('#time').value=r.time||'';
+  $('#ini').value=r.initials||ls.get('fl.initials','');
+  dirty=!!drafts[k];paintSum();
+  $('#save').textContent=readings[k]?'Update reading':'Save reading';$('#save').classList.remove('done');
+}
+function collect(){
+  const c=cfg(),flows={},secs={};
+  for(let n=1;n<=c.stacks;n++){
+    const f=$('#f'+n),raw=f.value.trim();
+    if(raw!==''){const s=num(raw);secs[n]=isNaN(s)?raw:s;if(s>0)flows[n]=r2(60*c.bucket/s)}
+    else if(f.dataset.legacy!==''&&!isNaN(num(f.dataset.legacy)))flows[n]=num(f.dataset.legacy);
+  }
+  return {bank:st.bank,date:st.date,shift:st.shift,time:$('#time').value,initials:$('#ini').value.trim().toUpperCase(),notes:$('#notes').value.trim(),bucket:c.bucket,secs,flows};
+}
+function stash(){if(dirty)drafts[key()]=collect()}
+function go(changes){if(!$('#tp').hidden)closeTimer();undoSnap=null;$('#undo').hidden=true;$('#clrMsg').textContent='';if(dict&&dict.active())dict.stop().catch(()=>{});stash();Object.assign(st,changes);ls.set('fl.bank',st.bank);renderChips();buildRows();fillForm();renderWeek()}
+function touch(){if(!dirty){dirty=true}if(!$('#time').value)$('#time').value=nowTime();paintSum();$('#save').classList.remove('done')}
+
+async function save(){
+  if(saving)return;
+  const d=collect(),c=cfg();
+  const bad=Object.entries(d.secs).filter(([,v])=>typeof v!=='number'||v<1||v>600);
+  if(bad.length){msg(`Check ${bad.map(([n])=>`${st.bank}-${n}`).join(', ')}: enter the seconds to fill the bucket (1–600).`,true);$('#f'+bad[0][0]).focus();return}
+  if(!Object.keys(d.flows).length){msg('Enter at least one stack flow before saving.',true);return}
+  if(!d.initials){msg('Add your initials before saving.',true);$('#ini').focus();return}
+  if(!d.time)d.time=nowTime();
+  d.updatedAt=new Date().toISOString();
+  saving=true;$('#save').disabled=true;$('#save').textContent='Saving…';
+  const k=key();
+  try{
+    if(db){try{await db.collection('readings').doc(k).set(d)}catch(e){if(e&&e.code==='unavailable'){await new Promise(r=>setTimeout(r,600+Math.random()*600));await db.collection('readings').doc(k).set(d)}else throw e}}
+    else{readings[k]=d;ls.set('fl.readings',readings)}
+    readings[k]=d;delete drafts[k];dirty=false;ls.set('fl.initials',d.initials);
+    $('#time').value=d.time;
+    const out=Object.values(d.flows).filter(v=>cls(v,c)!=='ok').length;
+    msg(`Saved ${st.bank} ${dayName(st.date)} ${md(st.date)} ${st.shift}${out?` — ${out} stack${out>1?'s':''} out of range: clean out high stacks and retest, check low ones for blockage`:' — all recorded stacks in range'}.`);
+    $('#save').textContent='Saved ✓';$('#save').classList.add('done');paintSum();renderWeek();
+  }catch(e){
+    const code=e&&e.code;
+    msg(code==='invalid_argument'?'You have view-only access, so this reading could not be saved.':code==='quota_exceeded'?'Storage is full; delete old readings before saving more.':'Could not save. Check your connection and tap Save again.',true);
+    $('#save').textContent='Save reading';
+  }finally{saving=false;$('#save').disabled=false}
+}
+let undoSnap=null;
+function clearAll(){
+  if(dict&&dict.active())dict.stop().catch(()=>{});
+  const c=cfg(),snap={time:$('#time').value,notes:$('#notes').value,vals:[],leg:[],dirty};
+  for(let n=1;n<=c.stacks;n++){const f=$('#f'+n);snap.vals.push(f.value);snap.leg.push(f.dataset.legacy||'');f.value='';f.dataset.legacy='';paintRow(n)}
+  $('#time').value='';$('#notes').value='';
+  undoSnap={k:key(),snap};delete drafts[key()];
+  dirty=!!readings[key()];paintSum();$('#save').classList.remove('done');
+  $('#clrMsg').textContent=readings[key()]?'Cleared. The saved reading stays until you save new numbers.':'Cleared — ready for new readings.';
+  $('#undo').hidden=false;$('#f1')&&$('#f1').focus();
+}
+function undoClear(){
+  if(!undoSnap||undoSnap.k!==key())return;
+  const {snap}=undoSnap,c=cfg();
+  for(let n=1;n<=c.stacks;n++){const f=$('#f'+n);f.value=snap.vals[n-1]??'';f.dataset.legacy=snap.leg[n-1]??'';paintRow(n)}
+  $('#time').value=snap.time;$('#notes').value=snap.notes;dirty=snap.dirty;paintSum();
+  undoSnap=null;$('#undo').hidden=true;$('#clrMsg').textContent='Restored.';
+}
+function msg(t,err){const s=$('#status');s.textContent=t;s.classList.toggle('err',!!err)}
+
+/* ---------- week view ---------- */
+function renderWeek(){
+  const c=cfg(),ws=st.week||monday(st.date),days=Array.from({length:7},(_,i)=>addDays(ws,i));
+  $('#wTitle').textContent=`Bank ${c.id} · week of ${md(days[0])}–${md(days[6])}`;
+  const cols=days.flatMap(d=>['AM','PM'].map(s=>({d,s,r:readings[`${c.id}_${d}_${s}`]})));
+  const cur=key();
+  const cell=(col,content,cl='')=>`<td class="${cl}${`${c.id}_${col.d}_${col.s}`===cur?' cur':''}"><button data-d="${col.d}" data-s="${col.s}" aria-label="${dayName(col.d)} ${col.s}">${content}</button></td>`;
+  let h=`<thead><tr><th rowspan="2">Stack<br>(gpm)</th>${days.map(d=>`<th colspan="2">${dayName(d)} ${md(d)}</th>`).join('')}</tr><tr>${cols.map(x=>`<th>${x.s}</th>`).join('')}</tr></thead><tbody>`;
+  h+=`<tr class="sub"><th>Start</th>${cols.map(x=>cell(x,esc(x.r&&x.r.time||''))).join('')}</tr>`;
+  for(let n=1;n<=c.stacks;n++){
+    h+=`<tr><th>${esc(c.id)}-${n}</th>${cols.map(x=>{const v=x.r&&x.r.flows?x.r.flows[n]:undefined;const nv=num(v);return cell(x,v==null?'':esc(v),cls(nv,c))}).join('')}</tr>`;
+  }
+  h+=`<tr class="sub"><th>Initials</th>${cols.map(x=>cell(x,esc(x.r&&x.r.initials||''))).join('')}</tr></tbody>`;
+  $('#grid').innerHTML=h;
+  const ns=cols.filter(x=>x.r&&x.r.notes);
+  $('#wNotes').innerHTML=ns.length?ns.map(x=>`<li><b>${dayName(x.d)} ${x.s}${x.r.initials?' · '+esc(x.r.initials):''}</b>${esc(x.r.notes)}</li>`).join(''):'<li class="note">No notes this week.</li>';
+}
+function weekCSV(){
+  const c=cfg(),ws=st.week||monday(st.date),days=Array.from({length:7},(_,i)=>addDays(ws,i));
+  const cols=days.flatMap(d=>['AM','PM'].map(s=>({d,s,r:readings[`${c.id}_${d}_${s}`]})));
+  const q=v=>String(v??'').replace(/[\t\n\r]+/g,' ');
+  const lines=[['Stack',...cols.map(x=>`${dayName(x.d)} ${md(x.d)} ${x.s}`)],['Start time',...cols.map(x=>x.r&&x.r.time||'')]];
+  for(let n=1;n<=c.stacks;n++)lines.push([`${c.id}-${n}`,...cols.map(x=>x.r&&x.r.flows&&x.r.flows[n]!=null?x.r.flows[n]:'')]);
+  lines.push(['Initials',...cols.map(x=>x.r&&x.r.initials||'')]);
+  lines.push([]);lines.push(['Seconds to fill bucket']);
+  for(let n=1;n<=c.stacks;n++)lines.push([`${c.id}-${n} sec`,...cols.map(x=>x.r&&x.r.secs&&x.r.secs[n]!=null?x.r.secs[n]:'')]);
+  lines.push(['Notes',...cols.map(x=>x.r&&x.r.notes||'')]);
+  return {name:`bank-${c.id}-flows-week-of-${ws}.csv`,text:lines.map(l=>l.map(q).join('\t')).join('\n')};
+}
+
+/* ---------- Excel export (formatted .xlsx, one tab per bank) ---------- */
+const xe=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'');
+const colL=i=>{let s='';i++;while(i>0){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s};
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=b=>{let c=~0;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return(~c)>>>0};
+function zipStore(files){
+  const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+  for(const f of files){
+    const nm=enc.encode(f.name),d=enc.encode(f.text),crc=crc32(d);
+    const h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(12,0x21,true);h.setUint32(14,crc,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,nm.length,true);
+    parts.push(new Uint8Array(h.buffer),nm,d);
+    const c=new DataView(new ArrayBuffer(46));
+    c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(14,0x21,true);c.setUint32(16,crc,true);c.setUint32(20,d.length,true);c.setUint32(24,d.length,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+    cen.push(new Uint8Array(c.buffer),nm);off+=30+nm.length+d.length;
+  }
+  const cs=cen.reduce((a,b)=>a+b.length,0),e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  const all=[...parts,...cen,new Uint8Array(e.buffer)],out=new Uint8Array(all.reduce((a,b)=>a+b.length,0));let p=0;for(const a of all){out.set(a,p);p+=a.length}
+  return out;
+}
+/* styles: 0 plain · 1 title · 2 header · 3 stack label · 4 gpm · 5 gpm low · 6 gpm high · 7 centered text · 8 info · 9 seconds · 10 note · 11 section heading */
+const XSTY=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<numFmts count="2"><numFmt numFmtId="164" formatCode="0.00"/><numFmt numFmtId="165" formatCode="0.0"/></numFmts>
+<fonts count="6"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="14"/><color rgb="FF0A4853"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><sz val="10"/><color rgb="FF566866"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FF0A4853"/><name val="Calibri"/></font></fonts>
+<fills count="6"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0A4853"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFE7B3"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFCFC7"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE8F1EF"/></patternFill></fill></fills>
+<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFB9C6C3"/></left><right style="thin"><color rgb="FFB9C6C3"/></right><top style="thin"><color rgb="FFB9C6C3"/></top><bottom style="thin"><color rgb="FFB9C6C3"/></bottom><diagonal/></border></borders>
+<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+<cellXfs count="12">
+<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+<xf numFmtId="0" fontId="2" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf numFmtId="0" fontId="3" fillId="5" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+<xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf>
+<xf numFmtId="164" fontId="3" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf>
+<xf numFmtId="164" fontId="3" fillId="4" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf>
+<xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+<xf numFmtId="165" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf>
+<xf numFmtId="0" fontId="5" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+function sheetXml(sh){
+  const rows=sh.rows.map((r,ri)=>{
+    if(!r)return '';
+    const cells=r.cells.map((c,ci)=>{
+      if(!c)return '';const ref=colL(ci)+(ri+1),s=c.s?` s="${c.s}"`:'';
+      if(c.v===undefined||c.v===null||c.v==='')return `<c r="${ref}"${s}/>`;
+      return typeof c.v==='number'?`<c r="${ref}"${s}><v>${c.v}</v></c>`:`<c r="${ref}"${s} t="inlineStr"><is><t xml:space="preserve">${xe(c.v)}</t></is></c>`;
+    }).join('');
+    return `<row r="${ri+1}"${r.ht?` ht="${r.ht}" customHeight="1"`:''}>${cells}</row>`;
+  }).join('');
+  const cols=sh.cols.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('');
+  const mg=sh.merges.length?`<mergeCells count="${sh.merges.length}">${sh.merges.map(m=>`<mergeCell ref="${m}"/>`).join('')}</mergeCells>`:'';
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0"${sh.first?' tabSelected="1"':''}><selection activeCell="A1" sqref="A1"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>${cols}</cols><sheetData>${rows}</sheetData>${mg}<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`;
+}
+function bankSheet(c,ws,first){
+  const days=Array.from({length:7},(_,i)=>addDays(ws,i)),cols=days.flatMap(d=>['AM','PM'].map(s=>({d,s,r:readings[`${c.id}_${d}_${s}`]})));
+  const W=cols.length+1,last=colL(W-1),rows=[],merges=[];
+  const row=(cells,ht)=>{rows.push({cells,ht});return rows.length};
+  const blank=()=>rows.push(null);
+  const fullText=(v,s,ht)=>{const n=row([{v,s},...Array.from({length:W-1},()=>({s}))],ht);merges.push(`A${n}:${last}${n}`)};
+  const end=new Date(pdate(days[6]));
+  fullText(`Vertical Stack Incubator Running Flow Sheet - Bank ${c.id}`,1,22);
+  fullText(`Week of ${md(days[0])}–${md(days[6])}/${end.getFullYear()}   ·   Target flow ${c.min}–${c.max} gpm   ·   Bucket ${c.bucket} gal   ·   gpm = 60 × ${c.bucket} ÷ seconds`,8);
+  blank();
+  const h1=row([{v:'Stack (gpm)',s:2},...days.flatMap(d=>[{v:`${dayName(d)} ${md(d)}`,s:2},{s:2}])]);
+  days.forEach((d,i)=>merges.push(`${colL(1+i*2)}${h1}:${colL(2+i*2)}${h1}`));
+  const h2=row([{s:2},...cols.map(x=>({v:x.s,s:2}))]);merges.push(`A${h1}:A${h2}`);
+  const freeze=h2;
+  row([{v:'Start time',s:3},...cols.map(x=>({v:x.r&&x.r.time||'',s:7}))]);
+  for(let n=1;n<=c.stacks;n++)row([{v:`${c.id}-${n}`,s:3},...cols.map(x=>{const v=x.r&&x.r.flows?+x.r.flows[n]:NaN;if(!isFinite(v))return {s:4};const k=cls(v,c);return {v,s:k==='lo'?5:k==='hi'?6:4}})]);
+  row([{v:'Initials',s:3},...cols.map(x=>({v:x.r&&x.r.initials||'',s:7}))]);
+  const outN=cols.reduce((a,x)=>a+(x.r&&x.r.flows?Object.values(x.r.flows).filter(v=>cls(+v,c)!=='ok').length:0),0);
+  row([{v:`Shaded cells are outside the ${c.min}–${c.max} gpm target (yellow = low, red = high). ${outN} out-of-range reading${outN===1?'':'s'} this week.`,s:8}]);
+  blank();
+  row([{v:'Notes (low/high flow, leaks, blocked trays, adjustments)',s:11}]);
+  const ns=cols.filter(x=>x.r&&x.r.notes);
+  if(!ns.length)fullText('No notes this week.',10);
+  for(const x of ns){const t=`${dayName(x.d)} ${md(x.d)} ${x.s}${x.r.initials?' ('+x.r.initials+')':''}: ${x.r.notes}`;fullText(t,10,Math.max(18,15*Math.ceil(t.length/110)))}
+  blank();
+  row([{v:'Created with Vertistack Flow 1.0',s:8}]);
+  return {name:`Bank ${c.id}`.slice(0,31).replace(/[\[\]:*?\/\\]/g,''),rows,merges,cols:[13,...Array(W-1).fill(8.5)],freeze,first};
+}
+function buildXlsx(ws){
+  const sheets=banks.map((c,i)=>bankSheet(c,ws,i===0));
+  const files=[
+    {name:'[Content_Types].xml',text:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`},
+    {name:'_rels/.rels',text:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`},
+    {name:'xl/workbook.xml',text:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((s,i)=>`<sheet name="${xe(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`},
+    {name:'xl/_rels/workbook.xml.rels',text:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`},
+    {name:'xl/styles.xml',text:XSTY},
+    ...sheets.map((s,i)=>({name:`xl/worksheets/sheet${i+1}.xml`,text:sheetXml(s)}))
+  ];
+  return zipStore(files);
+}
+
+/* ---------- bucket timer ---------- */
+const tm={n:0,t0:0,raf:0,wl:null};
+const fmtS=ms=>(ms/1000).toFixed(1);
+async function wakeOn(){try{if(navigator.wakeLock&&!tm.wl)tm.wl=await navigator.wakeLock.request('screen')}catch(e){tm.wl=null}}
+function wakeOff(){try{tm.wl&&tm.wl.release()}catch(e){}tm.wl=null}
+function tick(){if(!tm.n)return;$('#tpClock').firstChild.nodeValue=fmtS(performance.now()-tm.t0);tm.raf=requestAnimationFrame(tick)}
+function markTiming(n){for(const r of document.querySelectorAll('.row.timing'))r.classList.remove('timing');if(n&&$('#r'+n))$('#r'+n).classList.add('timing')}
+function startTimer(n){
+  const c=cfg();if(n<1||n>c.stacks)return;
+  if(dict&&dict.active())dict.stop().catch(()=>{});
+  cancelAnimationFrame(tm.raf);tm.n=n;tm.t0=performance.now();
+  $('#tpWho').textContent=`${c.id}-${n}`;$('#tpHint').textContent=`Timing ${c.bucket} gal bucket`;
+  $('#tpRes').hidden=true;$('#tpRun').hidden=false;$('#tpNext').hidden=true;$('#tp').hidden=false;
+  markTiming(n);$('#r'+n).scrollIntoView({block:'center'});wakeOn();tick();
+}
+function stopTimer(){
+  if(!tm.n)return;
+  const c=cfg(),n=tm.n,sec=Math.round((performance.now()-tm.t0)/10)/100;
+  cancelAnimationFrame(tm.raf);tm.n=0;markTiming(0);
+  try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
+  $('#f'+n).value=String(sec);$('#f'+n).dataset.legacy='';paintRow(n);touch();
+  const g=r2(60*c.bucket/sec),k=cls(g,c);
+  $('#tpClock').firstChild.nodeValue=sec.toFixed(2);
+  const r=$('#tpRes');r.hidden=false;r.className='res '+k;
+  r.textContent=`${c.id}-${n}: ${g.toFixed(2)} gpm — ${k==='lo'?'LOW':k==='hi'?'HIGH':'in range'}`;
+  $('#tpRun').hidden=true;$('#tpNext').hidden=false;
+  let nx=0;for(let i=n+1;i<=c.stacks;i++)if($('#f'+i).value.trim()===''){nx=i;break}
+  if(!nx&&n<c.stacks)nx=n+1;
+  $('#tpGo').hidden=!nx;$('#tpGo').dataset.n=nx||'';$('#tpGo').textContent=nx?`Start ${c.id}-${nx}`:'';
+  $('#tpHint').textContent=nx?'Move the bucket, then tap Start':'Last stack — check the numbers and save';
+}
+function closeTimer(){cancelAnimationFrame(tm.raf);tm.n=0;markTiming(0);$('#tp').hidden=true;wakeOff()}
+$('#rows').addEventListener('click',e=>{const x=e.target.closest('button[data-x]');if(!x)return;const n=+x.dataset.x;
+  if(tm.n===n)closeTimer();const f=$('#f'+n);f.value='';f.dataset.legacy='';paintRow(n);dirty=true;paintSum();$('#save').classList.remove('done');
+  msg(`Cleared ${st.bank}-${n}. Time it again${readings[key()]?', then tap Save to replace the saved reading':''}.`)});
+$('#rows').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(b){if(tm.n)stopTimer();startTimer(+b.dataset.t)}});
+$('#tpStop').addEventListener('click',stopTimer);
+$('#tpCancel').addEventListener('click',closeTimer);
+$('#tpGo').addEventListener('click',()=>{const n=+$('#tpGo').dataset.n;if(n)startTimer(n)});
+$('#tpDone').addEventListener('click',closeTimer);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&tm.n){wakeOn();tick()}});
+
+/* ---------- routing & events ---------- */
+function route(){
+  const wk=location.hash==='#week';
+  $('#vEntry').hidden=wk;$('#vWeek').hidden=!wk;$('#bar').hidden=wk;$('#shift').hidden=wk;
+  $('#tEntry').setAttribute('aria-current',wk?'false':'page');$('#tWeek').setAttribute('aria-current',wk?'page':'false');
+  if(wk){st.week=monday(st.date);renderWeek()}
+}
+window.addEventListener('hashchange',route);
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='addBtn'){openAdd();return}go({bank:b.dataset.b})});
+function openAdd(){const c=cfg(),p=$('#addp');$('#aId').value='';$('#aN').value=c.stacks;$('#aMin').value=c.min;$('#aMax').value=c.max;$('#aBk').value=c.bucket;$('#aErr').textContent='';p.hidden=false;$('#aId').focus()}
+$('#aCancel').addEventListener('click',()=>{$('#addp').hidden=true});
+$('#shift').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go({shift:b.dataset.s})});
+$('#date').addEventListener('change',e=>{if(e.target.value)go({date:e.target.value,week:monday(e.target.value)})});
+$('#dPrev').addEventListener('click',()=>{const d=addDays(st.date,-1);go({date:d,week:monday(d)})});
+$('#dNext').addEventListener('click',()=>{const d=addDays(st.date,1);go({date:d,week:monday(d)})});
+$('#rows').addEventListener('input',e=>{const n=e.target.dataset.n;if(n){paintRow(+n);touch()}});
+$('#rows').addEventListener('change',e=>{const f=e.target;if(f.dataset.n&&/[a-z]/i.test(f.value)){const v=num(f.value);f.value=isNaN(v)?f.value:String(v);paintRow(+f.dataset.n)}});
+$('#rows').addEventListener('focusin',e=>{const n=+e.target.dataset.n;if(n&&dict&&dict.active())setTgt(n)});
+$('#pm').checked=!!ls.get('fl.pm',false);
+$('#pm').addEventListener('change',e=>{ls.set('fl.pm',e.target.checked);for(const f of document.querySelectorAll('#rows input'))f.inputMode=e.target.checked?'text':'decimal'});
+$('#rows').addEventListener('keydown',e=>{const n=+e.target.dataset.n;if(n&&e.key==='Enter'){e.preventDefault();const nx=$('#f'+(n+1));nx?nx.focus():$('#notes').focus()}});
+for(const id of ['#notes','#time','#ini'])$(id).addEventListener('input',touch);
+$('#save').addEventListener('click',save);
+$('#clr').addEventListener('click',clearAll);
+$('#undo').addEventListener('click',undoClear);
+$('#tNow').addEventListener('click',()=>{$('#time').value=nowTime();touch()});
+$('#wPrev').addEventListener('click',()=>{st.week=addDays(st.week||monday(st.date),-7);renderWeek()});
+$('#wNext').addEventListener('click',()=>{st.week=addDays(st.week||monday(st.date),7);renderWeek()});
+$('#grid').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;go({date:b.dataset.d,shift:b.dataset.s});location.hash=''});
+$('#copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(weekCSV().text);$('#wMsg').textContent='Copied — paste into cell A1 of a spreadsheet.'}catch(e){$('#wMsg').textContent='Copy was blocked by the browser.'}});
+$('#csv').addEventListener('click',async()=>{
+  const ws=st.week||monday(st.date),name=`Vertistack-flows-week-of-${ws}.xlsx`;let dl=null,data;
+  try{data=buildXlsx(ws)}catch(e){$('#wMsg').textContent='Could not build the Excel file.';return}
+  try{dl=window.claude?await window.claude.use('downloads'):null}catch(e){}
+  if(!dl){$('#wMsg').textContent='Download isn’t available here; use Copy table.';return}
+  try{await dl.save({filename:name,data:new Blob([data])});$('#wMsg').textContent='Saved '+name+' (one tab per bank).'}
+  catch(e){const c=e&&e.code;$('#wMsg').textContent=c==='declined'?'Download was cancelled.':c==='host_unavailable'?'This app can’t save files — open the page in a browser to download.':'Download didn’t work; use Copy table.'}
+});
+async function saveBanks(){
+  if(db){try{await db.doc('config/banks').set({banks})}catch(e){msg('Could not save settings (view-only access or no connection).',true);return false}}
+  else ls.set('fl.banks',banks);
+  return true;
+}
+$('#cSave').addEventListener('click',async()=>{
+  const mn=num($('#cMin').value),mx=num($('#cMax').value),n=parseInt($('#cN').value),bk=num($('#cBk').value);
+  if(isNaN(mn)||isNaN(mx)||mn>=mx||!(n>=1&&n<=40)||!(bk>0&&bk<=20)){msg('Settings need min below max, 1–40 stacks and a bucket size above 0.',true);return}
+  banks=banks.map(b=>b.id===st.bank?{...b,min:mn,max:mx,stacks:n,bucket:bk}:b);
+  if(await saveBanks()){msg(`Bank ${st.bank}: target ${mn}–${mx} gpm, ${n} stacks, ${bk} gal bucket.`);go({})}
+});
+$('#addp').addEventListener('submit',async e=>{
+  e.preventDefault();const err=t=>{$('#aErr').textContent=t};
+  const id=$('#aId').value.trim().toUpperCase(),n=parseInt($('#aN').value),mn=num($('#aMin').value),mx=num($('#aMax').value),bk=num($('#aBk').value);
+  if(!/^[A-Z0-9]{1,6}$/.test(id))return err('Bank name: 1–6 letters or numbers, no spaces.');
+  if(banks.some(b=>b.id===id))return err(`Bank ${id} already exists.`);
+  if(!(n>=1&&n<=40))return err('Stacks: 1 to 40.');
+  if(isNaN(mn)||isNaN(mx)||mn>=mx)return err('Target min must be below max.');
+  if(!(bk>0&&bk<=20))return err('Bucket size must be above 0.');
+  const prev=banks;banks=[...banks,{id,stacks:n,min:mn,max:mx,bucket:bk}].sort((a,b)=>a.id.localeCompare(b.id));
+  if(await saveBanks()){$('#addp').hidden=true;msg(`Added Bank ${id}: ${n} stacks, target ${mn}–${mx} gpm.`);go({bank:id})}else{banks=prev;err('Could not save the new bank. Check your connection and try again.')}
+});
+
+/* ---------- data ---------- */
+function useLocal(){
+  db=null;readings=ls.get('fl.readings',{})||{};banks=cleanBanks(ls.get('fl.banks',null))||banks;
+  msg('Shared storage isn’t available in this view, so readings are saved on this device only.');go({});
+}
+function connect(){
+  let timer=setTimeout(()=>msg('Can’t reach saved readings yet — you can keep entering; they’ll save when the connection returns.',true),10000);
+  db.collection('readings').orderBy('updatedAt','desc').limit(1000).onSnapshot(snap=>{
+    const next={};for(const d of snap.docs){const v=d.data();if(v&&typeof v.date==='string'&&typeof v.bank==='string')next[d.id]=v}
+    readings=next;
+    if(!snap.metadata.fromCache){clearTimeout(timer);if(!live){live=true;msg('Readings are shared with everyone who has this page.')}}
+    if(!dirty&&!saving)fillForm();else for(let n=1;n<=cfg().stacks;n++)paintRow(n);
+    paintSum();renderWeek();
+  },e=>{clearTimeout(timer);msg(e&&e.code==='revoked'?'Access to saved readings ended.':'Lost the connection to saved readings. Reopen the page to reconnect.',true)});
+  db.doc('config/banks').onSnapshot(s=>{
+    const b=s.exists?cleanBanks(s.data().banks):null;
+    if(b&&JSON.stringify(b)!==JSON.stringify(banks)){stash();banks=b;renderChips();buildRows();fillForm();renderWeek()}
+  },()=>{});
+}
+
+/* ---------- in-app mic: one stack at a time ---------- */
+let dict=null,tgt=0;
+function firstEmpty(){const c=cfg();for(let n=1;n<=c.stacks;n++)if($('#f'+n).value.trim()==='')return n;return 1}
+function setTgt(n){
+  for(const r of document.querySelectorAll('.row.tgt'))r.classList.remove('tgt');
+  tgt=n;const r=$('#r'+n);if(!r)return;r.classList.add('tgt');
+  r.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  $('#heard').textContent=`Listening for ${st.bank}-${n} — say the seconds`;
+}
+function clearTgt(){for(const r of document.querySelectorAll('.row.tgt'))r.classList.remove('tgt');tgt=0}
+function heardText(text){
+  const c=cfg(),t=spoken(text),re=/\b(?:stack|bee|b)\s*#?\s*(\d{1,2})\b(?!\.\d)|(\d+(?:\.\d+)?)/g;let m,got=false;
+  while((m=re.exec(t))){
+    if(m[1]){const n=+m[1];if(n>=1&&n<=c.stacks)setTgt(n);continue}
+    if(!tgt)continue;
+    $('#f'+tgt).value=m[2];paintRow(tgt);got=true;
+    if(tgt>=c.stacks){clearTgt();$('#heard').textContent='All stacks filled — check them and save.';dict.stop().catch(()=>{});break}
+    setTgt(tgt+1);
+  }
+  if(got)touch();
+}
+(async()=>{
+  try{dict=window.claude&&window.claude.use?await window.claude.use('dictation'):null}catch(e){dict=null}
+  if(!dict)return;
+  $('#mic').hidden=false;
+  dict.onPartial(({text})=>{if(text&&tgt)$('#heard').textContent=`${st.bank}-${tgt}: ${text}`});
+  dict.onFinal(({text})=>heardText(text));
+  dict.onState(({state,reason})=>{
+    const on=state!=='idle';$('#mic').classList.toggle('on',on);$('#mic').setAttribute('aria-label',on?'Stop listening':'Speak flows');
+    if(!on){clearTgt();
+      $('#heard').textContent=reason==='not_granted'?'Microphone not allowed — turn on “Phone keyboard mic” above and use your keyboard’s mic.':
+        reason==='unavailable'?'Voice isn’t available here — turn on “Phone keyboard mic” above instead.':
+        reason==='rate_limited'||reason==='upstream_error'?'Voice stopped unexpectedly. Tap the mic to try again.':'';
+      if(reason==='unavailable')$('#mic').hidden=true}
+  });
+})();
+$('#mic').addEventListener('click',()=>{
+  if(!dict)return;
+  if(dict.active()){dict.stop().catch(()=>{});return}
+  const a=document.activeElement,n=a&&a.dataset&&+a.dataset.n;
+  dict.start().catch(e=>{if(e&&e.code==='not_granted')$('#heard').textContent='Microphone not allowed — use “Phone keyboard mic” above instead.'});
+  setTgt(n||firstEmpty());
+});
+
+renderChips();buildRows();fillForm();route();
+(async()=>{let d=null;try{d=window.claude&&window.claude.use?await window.claude.use('db'):null}catch(e){}
+  if(d){db=d;connect()}else useLocal()})();
+}
+</script>
+</body>
+</html>
