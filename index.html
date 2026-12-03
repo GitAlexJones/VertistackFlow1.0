@@ -578,12 +578,20 @@ $('#wNext').addEventListener('click',()=>{st.week=addDays(st.week||monday(st.dat
 $('#grid').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;go({date:b.dataset.d,shift:b.dataset.s});location.hash=''});
 $('#copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(weekCSV().text);$('#wMsg').textContent='Copied — paste into cell A1 of a spreadsheet.'}catch(e){$('#wMsg').textContent='Copy was blocked by the browser.'}});
 $('#csv').addEventListener('click',async()=>{
-  const ws=st.week||monday(st.date),name=`Vertistack-flows-week-of-${ws}.xlsx`;let dl=null,data;
-  try{data=buildXlsx(ws)}catch(e){$('#wMsg').textContent='Could not build the Excel file.';return}
-  try{dl=window.claude?await window.claude.use('downloads'):null}catch(e){}
-  if(!dl){$('#wMsg').textContent='Download isn’t available here; use Copy table.';return}
-  try{await dl.save({filename:name,data:new Blob([data])});$('#wMsg').textContent='Saved '+name+' (one tab per bank).'}
-  catch(e){const c=e&&e.code;$('#wMsg').textContent=c==='declined'?'Download was cancelled.':c==='host_unavailable'?'This app can’t save files — open the page in a browser to download.':'Download didn’t work; use Copy table.'}
+  const ws=st.week||monday(st.date),name=`Vertistack-flows-week-of-${ws}.xlsx`,say=t=>{$('#wMsg').textContent=t};
+  let data;try{data=buildXlsx(ws)}catch(e){say('Could not build the Excel file. Use Copy table instead.');return}
+  const blob=()=>new Blob([data],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  const direct=()=>{try{const u=URL.createObjectURL(blob()),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);return true}catch(e){return false}};
+  let dl=null;
+  try{dl=window.claude&&window.claude.use?await Promise.race([window.claude.use('downloads'),new Promise(r=>setTimeout(()=>r(null),4000))]):null}catch(e){dl=null}
+  if(!dl){direct();say(`Downloading ${name}. If nothing appears, open the app link in Safari or Chrome and tap Download Excel there, or use Copy table.`);return}
+  say('Preparing download… confirm the save prompt if one appears.');
+  try{const r=await dl.save({filename:name,data:blob()});say(r&&r.status==='delivered'?'Sent.':`Saved ${name} — look in Files › Downloads (iPhone) or your Downloads folder.`)}
+  catch(e){const c=(e&&e.code)||'unknown';
+    if(c==='declined'){say('Download cancelled.');return}
+    if(c==='rate_limited'){say('A save prompt is already open — finish it, then try again.');return}
+    direct();
+    say(c==='host_unavailable'?'The Claude app on this phone can’t save files. Open the app link in Safari or Chrome and tap Download Excel there, or use Copy table.':`Download didn’t work here (${c}). Open the app link in Safari or Chrome and try again, or use Copy table.`)}
 });
 async function saveBanks(){
   if(db){try{await db.doc('config/banks').set({banks})}catch(e){msg('Could not save settings (view-only access or no connection).',true);return false}}
